@@ -207,6 +207,66 @@ body::after {
 }
 .btn-start:active { transform: scale(0.97); }
 
+/* ===== STAGE SELECT ===== */
+.stage-select-wrap {
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: 22px;
+}
+.stage-select-heading {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  color: rgba(184,134,11,0.7);
+  letter-spacing: 0.25em;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.stage-grid-heroes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+.stage-cell-h {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 1.5px solid rgba(184,134,11,0.22);
+  background: rgba(245,234,214,0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.stage-cell-h:active { transform: scale(0.91); }
+.stage-cell-h.selected {
+  border-color: var(--gold);
+  background: rgba(184,134,11,0.18);
+  box-shadow: 0 0 12px rgba(184,134,11,0.35);
+}
+.stage-cell-h-num {
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold);
+  line-height: 1;
+}
+.stage-cell-h-label {
+  font-size: 8px;
+  color: rgba(184,134,11,0.55);
+  margin-top: 3px;
+  letter-spacing: 0.05em;
+}
+.stage-cell-h.selected .stage-cell-h-label { color: var(--gold); }
+.stage-select-hint-h {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-light);
+  margin-top: 9px;
+  font-family: 'Cinzel', serif;
+}
+.stage-select-hint-h span { color: var(--gold-bright); }
+
 /* ═══════════════════════════════════
    QUIZ SCREEN
 ═══════════════════════════════════ */
@@ -679,6 +739,13 @@ body::after {
     <div class="info-row"><span class="label">選択肢</span><span class="value">4択</span></div>
     <div class="info-row"><span class="label">ジャンル</span><span class="value">政治・芸術・哲学・文学 他</span></div>
   </div>
+
+  <div class="stage-select-wrap">
+    <div class="stage-select-heading">✦ スタートステージを選択 ✦</div>
+    <div class="stage-grid-heroes" id="stage-grid-heroes"></div>
+    <div class="stage-select-hint-h">第 <span id="selected-stage-hint-h">一</span> 章からスタート</div>
+  </div>
+
   <button class="btn-start" onclick="startGame()">開幕</button>
 </div>
 
@@ -763,7 +830,7 @@ body::after {
     <div class="avg-label">全体平均スコア</div>
     <div class="avg-value" id="final-avg">0.0</div>
   </div>
-  <button class="btn-restart" onclick="startGame()">もう一度挑戦</button>
+  <button class="btn-restart" onclick="goToTitle()">もう一度挑戦</button>
 </div>
 
 <script>
@@ -1097,8 +1164,30 @@ const Q = [
 // ═══════════════════════════════════════════════════════
 let stage = 0, qIdx = 0, stageScore = 0, totalScore = 0;
 let stageScores = [], answered = false;
+let selectedStartStage = 0;
 
 const stageRomanNums = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const stageKanjiNums = ['一','二','三','四','五','六','七','八','九','十'];
+
+function initStageGridHeroes() {
+  const grid = document.getElementById('stage-grid-heroes');
+  grid.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'stage-cell-h' + (i === selectedStartStage ? ' selected' : '');
+    cell.innerHTML = `<span class="stage-cell-h-num">${stageRomanNums[i]}</span><span class="stage-cell-h-label">STAGE</span>`;
+    cell.onclick = () => selectStartStageH(i);
+    grid.appendChild(cell);
+  }
+}
+
+function selectStartStageH(idx) {
+  selectedStartStage = idx;
+  document.querySelectorAll('.stage-cell-h').forEach((c, i) => {
+    c.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('selected-stage-hint-h').textContent = stageKanjiNums[idx];
+}
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1107,7 +1196,7 @@ function showScreen(id) {
 }
 
 function startGame() {
-  stage = 0; qIdx = 0; stageScore = 0; totalScore = 0; stageScores = []; answered = false;
+  stage = selectedStartStage; qIdx = 0; stageScore = 0; totalScore = 0; stageScores = []; answered = false;
   loadQ();
   showScreen('quiz-screen');
 }
@@ -1278,6 +1367,14 @@ function launchConfetti(id) {
       container.appendChild(p);
     }, i * 25);
   }
+}
+
+initStageGridHeroes();
+
+function goToTitle() {
+  selectedStartStage = 0;
+  initStageGridHeroes();
+  showScreen('title-screen');
 }
 </script>
 </body>
