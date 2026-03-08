@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>歴史の偉人クイズ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600&family=Noto+Serif+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment: #f5ead6;
+  --parchment-dark: #e8d5b0;
+  --parchment-deep: #d4b896;
+  --ink: #2a1a0a;
+  --ink-faded: #6b4f33;
+  --ink-light: #9c7a55;
+  --crimson: #8b1a1a;
+  --crimson-light: #c0392b;
+  --gold: #b8860b;
+  --gold-light: #d4a017;
+  --gold-bright: #f0c040;
+  --forest: #1a4a2a;
+  --correct: #1a5c2a;
+  --wrong: #7a1a1a;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(42,26,10,0.18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background-color: #1c1008;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,220,150,0.03) 40px, rgba(255,220,150,0.03) 41px),
+    repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(255,220,150,0.02) 40px, rgba(255,220,150,0.02) 41px);
+  color: var(--ink);
+  font-family: 'Noto Serif JP', serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Decorative border overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 8px;
+  border: 2px solid rgba(184,134,11,0.3);
+  pointer-events: none;
+  z-index: 100;
+  border-radius: 4px;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 12px;
+  border: 1px solid rgba(184,134,11,0.15);
+  pointer-events: none;
+  z-index: 100;
+  border-radius: 2px;
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 24px 16px 48px;
+  position: relative;
+  z-index: 1;
+  animation: pageReveal 0.5s ease;
+}
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+
+@keyframes pageReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════
+   TITLE SCREEN
+═══════════════════════════════════ */
+#title-screen {
+  justify-content: center;
+  text-align: center;
+  background: radial-gradient(ellipse at center, #2d1e0a 0%, #1c1008 70%);
+  gap: 0;
+}
+
+.title-crest {
+  width: 110px;
+  height: 110px;
+  margin: 0 auto 24px;
+  position: relative;
+}
+
+.crest-outer {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d4a017, #7a5a10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 3px rgba(212,160,23,0.4), 0 0 40px rgba(212,160,23,0.2), inset 0 2px 4px rgba(255,255,255,0.2);
+  animation: cresthalo 3s ease-in-out infinite alternate;
+}
+
+@keyframes cresthalo {
+  from { box-shadow: 0 0 0 3px rgba(212,160,23,0.4), 0 0 30px rgba(212,160,23,0.15), inset 0 2px 4px rgba(255,255,255,0.2); }
+  to { box-shadow: 0 0 0 3px rgba(212,160,23,0.6), 0 0 60px rgba(212,160,23,0.3), inset 0 2px 4px rgba(255,255,255,0.2); }
+}
+
+.crest-emoji { font-size: 48px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+
+.ornament {
+  color: var(--gold);
+  font-size: 22px;
+  letter-spacing: 12px;
+  margin-bottom: 8px;
+  opacity: 0.7;
+}
+
+.title-main {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: 22px;
+  color: var(--gold-bright);
+  text-shadow: 0 0 20px rgba(240,192,64,0.5), 0 2px 4px rgba(0,0,0,0.8);
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.title-sub {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: rgba(212,160,23,0.7);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 36px;
+}
+
+.parchment-card {
+  background: linear-gradient(145deg, var(--parchment) 0%, var(--parchment-dark) 50%, #dfc9a0 100%);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  width: 100%;
+  max-width: 340px;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.6);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.parchment-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.parchment-card-border {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(107,79,51,0.3);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(107,79,51,0.15);
+  font-size: 14px;
+  position: relative;
+}
+.info-row:last-child { border-bottom: none; }
+.info-row .label { color: var(--ink-faded); font-size: 13px; }
+.info-row .value { color: var(--crimson); font-weight: 700; font-family: 'Cinzel', serif; font-size: 13px; }
+
+.btn-start {
+  background: linear-gradient(145deg, #a82020, #6e1010);
+  color: var(--gold-bright);
+  border: none;
+  border-radius: 50px;
+  padding: 16px 52px;
+  font-size: 17px;
+  font-weight: 700;
+  font-family: 'Cinzel', serif;
+  cursor: pointer;
+  letter-spacing: 0.15em;
+  box-shadow: 0 4px 20px rgba(139,26,26,0.5), 0 1px 0 rgba(255,200,100,0.3) inset;
+  transition: all 0.2s;
+  position: relative;
+}
+.btn-start::before {
+  content: '❧';
+  margin-right: 10px;
+  color: rgba(240,192,64,0.7);
+}
+.btn-start::after {
+  content: '❧';
+  margin-left: 10px;
+  color: rgba(240,192,64,0.7);
+  transform: scaleX(-1);
+  display: inline-block;
+}
+.btn-start:active { transform: scale(0.97); }
+
+/* ═══════════════════════════════════
+   QUIZ SCREEN
+═══════════════════════════════════ */
+#quiz-screen { gap: 0; background: linear-gradient(180deg, #2a1a08 0%, #1c1008 100%); }
+
+.quiz-header {
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 16px;
+}
+
+.quiz-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.stage-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: var(--gold);
+  background: rgba(184,134,11,0.12);
+  border: 1px solid rgba(184,134,11,0.35);
+  padding: 4px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.12em;
+}
+
+.score-pill {
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  color: var(--parchment-dark);
+}
+.score-pill span { color: var(--gold-bright); font-size: 15px; }
+
+.progress-track {
+  height: 5px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--crimson), var(--gold));
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+.question-parchment {
+  background: linear-gradient(145deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  border-radius: var(--radius);
+  padding: 22px 18px 20px;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.question-parchment::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--crimson), var(--gold), var(--crimson));
+}
+
+.q-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  color: var(--ink-faded);
+  letter-spacing: 0.25em;
+  margin-bottom: 10px;
+}
+
+.q-text {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+.choices {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice-btn {
+  background: linear-gradient(135deg, rgba(245,234,214,0.1) 0%, rgba(232,213,176,0.06) 100%);
+  border: 1.5px solid rgba(184,134,11,0.3);
+  border-radius: var(--radius);
+  padding: 15px 18px;
+  color: var(--parchment);
+  font-size: 14px;
+  font-family: 'Noto Serif JP', serif;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.choice-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background 0.2s;
+}
+
+.choice-btn:active::before { background: rgba(255,255,255,0.04); }
+
+.choice-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(184,134,11,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  color: var(--gold);
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.choice-btn.correct {
+  background: linear-gradient(135deg, rgba(26,92,42,0.3), rgba(26,92,42,0.15));
+  border-color: #3a9a50;
+  color: #7de898;
+  animation: correctFlash 0.4s ease;
+}
+.choice-btn.correct .choice-num { border-color: #3a9a50; color: #7de898; background: rgba(26,92,42,0.3); }
+
+.choice-btn.wrong {
+  background: linear-gradient(135deg, rgba(122,26,26,0.3), rgba(122,26,26,0.15));
+  border-color: #9a3030;
+  color: #e88080;
+}
+.choice-btn.wrong .choice-num { border-color: #9a3030; color: #e88080; background: rgba(122,26,26,0.3); }
+
+@keyframes correctFlash {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+
+/* Result explanation */
+.result-scroll {
+  display: none;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 14px;
+  animation: unrollScroll 0.4s ease;
+}
+.result-scroll.active { display: block; }
+
+@keyframes unrollScroll {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.scroll-top {
+  height: 10px;
+  background: linear-gradient(90deg, #7a5a10, #d4a017, #7a5a10);
+  border-radius: 6px 6px 0 0;
+}
+.scroll-bottom {
+  height: 10px;
+  background: linear-gradient(90deg, #7a5a10, #d4a017, #7a5a10);
+  border-radius: 0 0 6px 6px;
+}
+
+.scroll-body {
+  background: linear-gradient(145deg, #f2e5c8, #e5d4a8);
+  padding: 18px 18px;
+  border-left: 4px solid;
+  position: relative;
+}
+.scroll-body.correct-body { border-color: #3a9a50; }
+.scroll-body.wrong-body { border-color: #9a3030; }
+
+.verdict {
+  font-family: 'Cinzel', serif;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.verdict.correct-v { color: #1a5c2a; }
+.verdict.wrong-v { color: #7a1a1a; }
+
+.correct-name {
+  font-size: 13px;
+  color: var(--ink-faded);
+  margin-bottom: 12px;
+}
+.correct-name strong { color: var(--crimson); font-family: 'Cinzel', serif; }
+
+.explanation {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--ink);
+  padding-top: 10px;
+  border-top: 1px dashed rgba(107,79,51,0.3);
+}
+
+.btn-next {
+  display: none;
+  width: 100%;
+  max-width: 400px;
+  background: linear-gradient(135deg, #6e1010, #a82020);
+  border: none;
+  border-radius: 50px;
+  padding: 15px;
+  color: var(--gold-bright);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Cinzel', serif;
+  cursor: pointer;
+  margin-top: 14px;
+  letter-spacing: 0.1em;
+  box-shadow: 0 3px 16px rgba(139,26,26,0.4);
+  transition: all 0.2s;
+}
+.btn-next.active { display: block; }
+.btn-next:active { transform: scale(0.98); }
+
+/* ═══════════════════════════════════
+   STAGE RESULT SCREEN
+═══════════════════════════════════ */
+#stage-result-screen {
+  background: radial-gradient(ellipse at top, #2d1e0a 0%, #1c1008 60%);
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  top: -10px;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+.result-trophy {
+  font-size: 70px;
+  animation: trophyBounce 1.2s ease infinite alternate;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes trophyBounce {
+  from { transform: translateY(-5px) scale(1); filter: drop-shadow(0 4px 12px rgba(212,160,23,0.3)); }
+  to { transform: translateY(6px) scale(1.04); filter: drop-shadow(0 8px 24px rgba(212,160,23,0.5)); }
+}
+
+.result-stage-title {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: 20px;
+  color: var(--gold-bright);
+  text-shadow: 0 0 20px rgba(240,192,64,0.4);
+  position: relative;
+  z-index: 1;
+}
+
+.praise-banner {
+  background: linear-gradient(145deg, var(--parchment), var(--parchment-dark));
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  width: 100%;
+  max-width: 340px;
+  box-shadow: var(--shadow);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink);
+  border-left: 4px solid var(--gold);
+  position: relative;
+  z-index: 1;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  position: relative;
+  z-index: 1;
+}
+
+.score-tile {
+  background: linear-gradient(145deg, rgba(245,234,214,0.1), rgba(232,213,176,0.06));
+  border: 1px solid rgba(184,134,11,0.35);
+  border-radius: var(--radius);
+  padding: 16px 12px;
+  text-align: center;
+}
+
+.score-tile-label {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  color: rgba(212,160,23,0.7);
+  letter-spacing: 0.15em;
+  margin-bottom: 8px;
+}
+
+.score-tile-value {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: 34px;
+  color: var(--gold-bright);
+  line-height: 1;
+}
+.score-tile-denom { font-size: 14px; color: rgba(212,160,23,0.6); }
+
+.avg-strip {
+  background: linear-gradient(135deg, rgba(139,26,26,0.2), rgba(139,26,26,0.08));
+  border: 1px solid rgba(139,26,26,0.4);
+  border-radius: var(--radius);
+  padding: 14px 22px;
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+.avg-label { font-family: 'Cinzel', serif; font-size: 12px; color: rgba(220,160,160,0.8); letter-spacing: 0.1em; }
+.avg-value { font-family: 'Cinzel Decorative', cursive; font-size: 28px; color: #f08080; }
+
+.btn-stage-next {
+  background: linear-gradient(145deg, #a82020, #6e1010);
+  color: var(--gold-bright);
+  border: none;
+  border-radius: 50px;
+  padding: 16px 44px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Cinzel', serif;
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  box-shadow: 0 4px 20px rgba(139,26,26,0.5);
+  transition: all 0.2s;
+  position: relative;
+  z-index: 1;
+}
+.btn-stage-next:active { transform: scale(0.97); }
+
+/* ═══════════════════════════════════
+   FINAL SCREEN
+═══════════════════════════════════ */
+#final-screen {
+  background: radial-gradient(ellipse at top, #3a2010 0%, #1c1008 60%);
+  justify-content: center;
+  text-align: center;
+  gap: 22px;
+}
+
+.final-crown { font-size: 80px; animation: trophyBounce 1.2s ease infinite alternate; }
+
+.final-title {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: 20px;
+  color: var(--gold-bright);
+  text-shadow: 0 0 24px rgba(240,192,64,0.5);
+}
+
+.final-score-circle {
+  width: 150px;
+  height: 150px;
+  position: relative;
+  margin: 0 auto;
+}
+.final-score-circle svg { transform: rotate(-90deg); }
+.final-score-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.final-score-num {
+  font-family: 'Cinzel Decorative', cursive;
+  font-size: 38px;
+  color: var(--gold-bright);
+  line-height: 1;
+}
+.final-score-label { font-size: 13px; color: rgba(212,160,23,0.6); font-family: 'Cinzel', serif; }
+
+.rank-seal {
+  background: linear-gradient(145deg, #a82020, #6e1010);
+  color: var(--gold-bright);
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  padding: 12px 28px;
+  border-radius: var(--radius);
+  letter-spacing: 0.1em;
+  box-shadow: 0 4px 20px rgba(139,26,26,0.4), 0 1px 0 rgba(255,200,100,0.2) inset;
+}
+
+.final-praise {
+  background: linear-gradient(145deg, var(--parchment), var(--parchment-dark));
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  width: 100%;
+  max-width: 340px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.btn-restart {
+  background: linear-gradient(145deg, #a82020, #6e1010);
+  color: var(--gold-bright);
+  border: none;
+  border-radius: 50px;
+  padding: 16px 44px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Cinzel', serif;
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  box-shadow: 0 4px 20px rgba(139,26,26,0.5);
+  transition: all 0.2s;
+}
+.btn-restart:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen" class="screen active">
+  <div class="title-crest">
+    <div class="crest-outer"><div class="crest-emoji">👑</div></div>
+  </div>
+  <div class="ornament">✦ ✦ ✦</div>
+  <div class="title-main">歴史の偉人<br>クイズ</div>
+  <div class="title-sub">GREAT FIGURES OF HISTORY</div>
+
+  <div class="parchment-card">
+    <div class="parchment-card-border"></div>
+    <div class="info-row"><span class="label">ステージ数</span><span class="value">全10ステージ</span></div>
+    <div class="info-row"><span class="label">問題数</span><span class="value">全50問</span></div>
+    <div class="info-row"><span class="label">選択肢</span><span class="value">4択</span></div>
+    <div class="info-row"><span class="label">ジャンル</span><span class="value">政治・芸術・哲学・文学 他</span></div>
+  </div>
+  <button class="btn-start" onclick="startGame()">開幕</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-top-bar">
+      <div class="stage-badge" id="stage-label">STAGE I</div>
+      <div class="score-pill">スコア <span id="cur-score">0</span> / <span id="cur-max">0</span></div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="question-parchment">
+    <div class="q-eyebrow" id="q-eyebrow">QUESTION 1 / 5</div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+
+  <div class="choices" id="choices"></div>
+
+  <div class="result-scroll" id="result-scroll">
+    <div class="scroll-top"></div>
+    <div class="scroll-body" id="scroll-body">
+      <div class="verdict" id="verdict"></div>
+      <div class="correct-name" id="correct-name"></div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+    <div class="scroll-bottom"></div>
+  </div>
+
+  <button class="btn-next" id="btn-next" onclick="nextQuestion()">次の問いへ</button>
+</div>
+
+<!-- STAGE RESULT SCREEN -->
+<div id="stage-result-screen" class="screen">
+  <div class="confetti-layer" id="confetti-layer"></div>
+  <div class="result-trophy" id="result-trophy">🏆</div>
+  <div class="result-stage-title" id="result-stage-title">第一章 完了！</div>
+  <div class="praise-banner" id="praise-banner"></div>
+  <div class="score-grid">
+    <div class="score-tile">
+      <div class="score-tile-label">このステージ</div>
+      <div><span class="score-tile-value" id="stage-score-val">0</span><span class="score-tile-denom"> /5</span></div>
+    </div>
+    <div class="score-tile">
+      <div class="score-tile-label">満点ステージ</div>
+      <div><span class="score-tile-value" id="perfect-stages">0</span><span class="score-tile-denom"> 回</span></div>
+    </div>
+  </div>
+  <div class="avg-strip">
+    <div class="avg-label">ステージ平均</div>
+    <div class="avg-value" id="avg-val">0.0</div>
+  </div>
+  <button class="btn-stage-next" id="btn-stage-next" onclick="proceedNext()">次のステージへ</button>
+</div>
+
+<!-- FINAL SCREEN -->
+<div id="final-screen" class="screen">
+  <div class="confetti-layer" id="confetti-final"></div>
+  <div class="final-crown">👑</div>
+  <div class="final-title">全章制覇！</div>
+  <div class="final-score-circle">
+    <svg width="150" height="150" viewBox="0 0 150 150">
+      <defs>
+        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#8b1a1a"/>
+          <stop offset="100%" stop-color="#d4a017"/>
+        </linearGradient>
+      </defs>
+      <circle cx="75" cy="75" r="62" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/>
+      <circle cx="75" cy="75" r="62" fill="none" stroke="url(#ringGrad)" stroke-width="10" stroke-linecap="round"
+        stroke-dasharray="389.6" id="final-ring" style="stroke-dashoffset:389.6; transition: stroke-dashoffset 1.2s ease;"/>
+    </svg>
+    <div class="final-score-inner">
+      <div class="final-score-num" id="final-score-num">0</div>
+      <div class="final-score-label">/ 50</div>
+    </div>
+  </div>
+  <div class="rank-seal" id="rank-seal">🏅 歴史の探究者</div>
+  <div class="final-praise" id="final-praise"></div>
+  <div class="avg-strip" style="max-width:340px;">
+    <div class="avg-label">全体平均スコア</div>
+    <div class="avg-value" id="final-avg">0.0</div>
+  </div>
+  <button class="btn-restart" onclick="startGame()">もう一度挑戦</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  QUIZ DATA  — 50 questions across 10 stages
+// ═══════════════════════════════════════════════════════
+const Q = [
+  // ── STAGE 1: 皇帝・征服者 ──────────────────────────────
+  {
+    q:"古代マケドニアの王で、わずか32年の生涯にペルシア帝国を滅ぼし、エジプトからインドにまで及ぶ大帝国を築きました。「アレクサンドリア」という名の都市を世界各地に70以上建設したとされます。哲学者アリストテレスに教育を受けた知識人でもありました。",
+    a:"アレクサンドロス大王",
+    c:["アレクサンドロス大王","ジュリアス・シーザー","チンギス・カン","ナポレオン・ボナパルト"],
+    e:"アレクサンドロスは愛馬ブケファラスに異常な愛情を持ち、その馬が死んだとき涙を流して都市を建設し「ブケファラ」と名付けたほどです。また彼はホメロスの『イリアス』を枕の下に短剣と一緒に置いて寝ていたとか。武力とロマンを両立させた男らしい就寝スタイルですね。大帝国を建てながら32歳で死んだ原因は今も謎で、暗殺説・飲みすぎ説・腸チフス説が争っています。"
+  },
+  {
+    q:"「賽は投げられた」「ブルータス、お前もか」などの名言で知られるローマの独裁官・将軍・政治家です。ガリア遠征でローマの版図を大きく広げました。現在使われる太陽暦（ユリウス暦）を制定したことでも知られます。",
+    a:"ジュリアス・シーザー",
+    c:["マルクス・アントニウス","ジュリアス・シーザー","ポンペイウス","スキピオ"],
+    e:"シーザーは若い頃に海賊に誘拐された際、身代金が少なすぎると怒り「解放されたら必ず捕まえて磔にする」と宣言しました。そして本当に実行したから笑えません。また彼はてんかん持ちだったとも言われ、戦場でも発作が出たとか。「ブルータス、お前もか」という有名なセリフは実はシェイクスピアの創作で、本当は何も言わなかった説が有力です。"
+  },
+  {
+    q:"13世紀にモンゴル帝国を創設し、史上最大規模の陸上帝国を築いた征服者です。遊牧民の部族をまとめ上げ、中国・中央アジア・ペルシアを次々と制圧しました。その子孫たちが建設した帝国は欧州の入り口まで迫りました。",
+    a:"チンギス・カン",
+    c:["フビライ・カン","チンギス・カン","タメルラン","アッティラ"],
+    e:"チンギス・カンの本名はテムジンで、子供の頃は貧しく父親を毒殺され兄弟を奴隷にされるなど散々な幼少期でした。彼の墓は今も発見されておらず、埋葬場所を知る者を皆殺しにしたという伝説があります。現代のDNA研究では全人類の約0.5%（約1600万人）が彼の直系子孫という驚異的な結果が出ており、ある意味では史上最も「繁殖した」人物かもしれません。"
+  },
+  {
+    q:"フランス革命後の混乱期に台頭し、ヨーロッパのほぼ全土を制圧したフランスの皇帝です。法典（ナポレオン法典）を整備し、近代国家の基礎を作りました。最終的にワーテルローの戦いで敗れ、セントヘレナ島に流されました。",
+    a:"ナポレオン・ボナパルト",
+    c:["ナポレオン・ボナパルト","ルイ16世","マクシミリアン・ロベスピエール","ネルソン提督"],
+    e:"ナポレオンは「背が低かった」という伝説は実はフィクションで、身長約169cmは当時のフランス人男性の平均より少し高かったのです。この誤解はイギリスの風刺画家が誇張したことで広まったと言われています。ただし猫恐怖症だったのは本当らしく、猫を見て叫びながら剣を抜いたという記録が残っています。皇帝が猫に剣を向ける姿……なかなかシュールです。"
+  },
+  {
+    q:"古代ローマ帝国初代皇帝で、ジュリアス・シーザーの養子です。アクティウムの海戦でアントニウスとクレオパトラを破り地中海世界を統一しました。その治世はパクス・ロマーナ（ローマの平和）の始まりとされます。",
+    a:"アウグストゥス",
+    c:["アウグストゥス","ティベリウス","クラウディウス","マルクス・アウレリウス"],
+    e:"アウグストゥスは体が非常に虚弱で、夏でも分厚い服を着込み冬はさらに毛皮を重ね着していたほどの冷え性でした。また彼は非常に迷信深く、雷が怖くて雷鳴が聞こえると地下室に隠れる習慣があったそうです。食事も粗食を好み、黒パンやオリーブ・チーズ程度で満足していたとか。ローマ帝国の絶頂期を作った人物が地下室で縮こまっていたとは、なんとも親近感が湧きます。"
+  },
+
+  // ── STAGE 2: 芸術家・建築家 ──────────────────────────
+  {
+    q:"ルネサンス期イタリアの万能の天才で、『モナ・リザ』や『最後の晩餐』を描いた画家・彫刻家・建築家・科学者です。ヘリコプターや戦車の設計図も残しており、500年先を行くアイデアを持っていたと評されます。左利きで鏡文字を書く癖があったことでも知られます。",
+    a:"レオナルド・ダ・ヴィンチ",
+    c:["ミケランジェロ","レオナルド・ダ・ヴィンチ","ラファエロ","ボッティチェリ"],
+    e:"レオナルドは極度の完璧主義者で、『モナ・リザ』を死ぬまで手元に置き続け「未完成だ」と言い張っていました。また非常な猫好きで、手帳には猫のスケッチが大量に残っています。発明品の多くも完成させないまま次のアイデアに移ってしまい、「史上最も壮大な積み残し仕事リスト」を後世に残した偉人とも言えます。ADD（注意欠陥障害）だったのではと研究者に指摘されています。"
+  },
+  {
+    q:"『ダヴィデ像』『ピエタ』などの彫刻や、ヴァチカンのシスティーナ礼拝堂天井画で有名なイタリア・ルネサンスの巨匠です。建築家としてもサン・ピエトロ大聖堂の設計に携わりました。89歳の長寿を全うし、晩年まで創作活動を続けました。",
+    a:"ミケランジェロ",
+    c:["ミケランジェロ","ラファエロ","ドナテッロ","ティツィアーノ"],
+    e:"ミケランジェロはシスティーナ礼拝堂の天井画を描く際、4年間ずっと上向きで作業し続けたため、その後しばらく頭を上に向けないと文字が読めない体になってしまったといいます。また非常な不潔癖（逆の意味で）で、靴を履いたまま寝て月に一度しか脱がなかったとか。脱いだとき皮膚ごと剥がれたという凄まじい記録も残っています。天才の生活習慣は凡人の想像を超えます。"
+  },
+  {
+    q:"スペイン生まれで主にフランスで活躍した20世紀最大の画家の一人で、キュビズムの創始者として知られます。『ゲルニカ』や『アビニョンの娘たち』が代表作です。生涯に制作した作品は絵画・版画・彫刻を合わせて2万点を超えます。",
+    a:"パブロ・ピカソ",
+    c:["パブロ・ピカソ","サルバドール・ダリ","マティス","フアン・グリス"],
+    e:"ピカソのフルネームは「パブロ・ディエゴ・ホセ・フランシスコ・デ・パウラ・ファン・ネポムセーノ・マリア・デ・ロス・レメディオス・クリスピン・クリスピアーノ・デ・ラ・サンティシマ・トリニダード・ルイス・イ・ピカソ」という全部で23語もある超長名前です。洗礼名が長すぎて略してピカソを使うようになりました。また彼は自分の作品に呪力があると信じており、気に入らない絵を燃やすことで悪運を払うという儀式を行っていたそうです。"
+  },
+  {
+    q:"日本の浮世絵師で、「富嶽三十六景」の中の「神奈川沖浪裏」が代表作です。生涯に3万点以上の作品を残し、ゴッホやモネなどの印象派画家に多大な影響を与えました。90歳を超えても「あと10年あれば本物の絵が描ける」と言ったとされます。",
+    a:"葛飾北斎",
+    c:["葛飾北斎","歌川広重","喜多川歌麿","東洲斎写楽"],
+    e:"北斎は生涯に93回も引越しをしたという大引越し魔でした。掃除が嫌いで汚れたら引越すという豪快なライフスタイルの持ち主です。また非常な不精者でもあり、食器を洗うのが嫌で皿が山積みになったら全部捨てて新しい皿を買っていたとか。ペンネームも生涯で30回以上変えており「仮名は使い捨て」という斬新な思想を持っていました。それで残した作品が3万点超えというのだから恐れ入ります。"
+  },
+  {
+    q:"ドイツ・バロック音楽の集大成者で、『マタイ受難曲』『ブランデンブルク協奏曲』などを作曲しました。生前はオルガン奏者として有名でしたが、作曲家としての評価は没後に高まりました。20人の子をもうけた大家族の父親でもありました。",
+    a:"ヨハン・セバスティアン・バッハ",
+    c:["ヨハン・セバスティアン・バッハ","ゲオルク・ヘンデル","テレマン","パッヘルベル"],
+    e:"バッハは若い頃、尊敬するオルガン奏者の演奏を聴くため400km先の街まで徒歩で往復したという音楽への狂気的な情熱を持っていました。また彼の雇用主と何度も大喧嘩をして牢屋に入れられたこともあります。「もっと良い職場に移りたい」と言ったら雇い主に激怒され1か月投獄されたとか。転職交渉が命がけだった時代の話です。20人の子供のうち何人かも有名な音楽家になっており、バッハ一族はまさに音楽の名家でした。"
+  },
+
+  // ── STAGE 3: 哲学者・思想家 ──────────────────────────
+  {
+    q:"古代ギリシャの哲学者で、「無知の知」を説き、弟子たちとの対話によって真理を探求しました。著書を残さず、その思想は弟子プラトンの著作を通じて伝わっています。最終的にアテネの若者を堕落させたとして死刑判決を受け、毒杯をあおいで死にました。",
+    a:"ソクラテス",
+    c:["ソクラテス","プラトン","アリストテレス","エピクロス"],
+    e:"ソクラテスは外見が非常に不格好で、ぺちゃんこの鼻・突き出た目・大きなお腹を持つ「醜い哲学者」として知られていました。本人もそれを自覚しており「私は醜い、だからこそ内面を磨く」と言っていたとか。また非常にお酒が強く、宴会で皆が寝倒れた後も一人で飲み続けていたという記録がプラトンの著作に残っています。死刑判決を受けたとき脱獄の機会があったのに断り、堂々と毒を飲んで死ぬという最後まで哲学的な生き様でした。"
+  },
+  {
+    q:"古代中国・春秋時代の思想家で、仁・義・礼を重んじる儒教の創始者です。魯の国に生まれ、理想の政治を求めて諸国を遍歴しましたが受け入れられず、晩年は弟子の育成と古典の整理に専念しました。その教えは東アジアの文化・政治に2000年以上影響を与え続けています。",
+    a:"孔子",
+    c:["孔子","老子","孟子","荀子"],
+    e:"孔子は身長が約190cm以上あったとされる長身で、当時「長人（背の高い人）」と呼ばれていたそうです。礼儀作法に非常にうるさく、「食事の際に肉が正しく切れていなければ食べない」「正しい席でなければ座らない」という徹底ぶりでした。旅先で理想の音楽を聴いたとき、感動のあまり3か月間肉の味がしなかったと自ら語ったというユニークなエピソードも残っています。食にうるさいのに肉の味がしなくなるとは、なんとも矛盾した感性の持ち主です。"
+  },
+  {
+    q:"16世紀フランスの哲学者・思想家で、『随想録（エセー）』を著しました。「私は何を知っているか？（ク・セ・ジュ？）」という懐疑主義的問いかけで有名です。自己探求の文学の先駆者とされ、「エッセイ」という文学形式の名付け親でもあります。",
+    a:"モンテーニュ",
+    c:["モンテーニュ","デカルト","パスカル","ルソー"],
+    e:"モンテーニュは塔の上に自分専用の書斎を作り、梁に好きな格言を150以上刻んで閉じこもって本を読み続けるという引きこもり生活を愛していました。また彼は馬から落ちて仮死状態になった体験から「死とはそんなに怖くない」と悟り、それを延々と随想録に書き綴りました。ペットの猫と遊ぶ章も有名で「私が猫と遊んでいるとき、実は猫が私と遊んでいるのではないか？」という問いを残しています。哲学的すぎる猫の飼い主です。"
+  },
+  {
+    q:"17世紀フランスの哲学者・数学者で「我思う、ゆえに我あり」という命題で有名です。解析幾何学の基礎を作り、現代の座標系（デカルト座標）に名を残しています。心身二元論を唱え、近代哲学の父とも呼ばれます。",
+    a:"ルネ・デカルト",
+    c:["ルネ・デカルト","フランシス・ベーコン","ライプニッツ","スピノザ"],
+    e:"デカルトは極度の寝坊好きで、正午まで布団の中で思索するのが日課でした。「ベッドの中が一番考えがまとまる」と主張し、自分の哲学的成果の多くは横になって考えたものだと語っていたそうです。ところがスウェーデン女王クリスティーナに招かれ、「毎朝5時から哲学を教えよ」と命令されました。極寒のストックホルムで早起きを強いられたデカルトは4か月で肺炎を患い亡くなりました。朝型生活が哲学者を殺した事件として語り継がれています。"
+  },
+  {
+    q:"18世紀ドイツの哲学者で、『純粋理性批判』を著し、理性と経験の関係を論じました。「コペルニクス的転回」をもたらしたと評されます。生涯故郷ケーニヒスベルクを離れることなく、毎日同じ時間に散歩したため市民が時計を合わせたと伝わります。",
+    a:"イマヌエル・カント",
+    c:["イマヌエル・カント","ヘーゲル","フィヒテ","ショーペンハウアー"],
+    e:"カントの散歩はあまりに正確で、隣人は彼の姿で時刻を知っていたと伝わります。唯一散歩の時間が狂ったのは、ルソーの『エミール』を読み始めて興奮のあまり読み続けてしまったときだけ、という逸話は有名です。また彼は小柄（約155cm）で非常に細く、体が悲しいほど貧相だったと記録されています。規則正しい生活のおかげか80歳まで生きましたが、晩年は記憶が衰え食事中に「塩はどこだ？」と言いながら塩の瓶を握っていたとか。"
+  },
+
+  // ── STAGE 4: 探検家・冒険家 ──────────────────────────
+  {
+    q:"15世紀イタリア生まれの探検家で、スペイン王室の支援を受けて大西洋を西に航海し、1492年にアメリカ大陸（カリブ海の島）に到達しました。自分が死ぬまでインドに到着したと信じていたとされ、その誤解から先住民が「インディアン」と呼ばれるようになりました。",
+    a:"クリストファー・コロンブス",
+    c:["クリストファー・コロンブス","アメリゴ・ヴェスプッチ","バスコ・ダ・ガマ","フェルナン・マゼラン"],
+    e:"コロンブスは「地球は小さい」という計算ミスをしていたため、ちょうどよいタイミングでアメリカ大陸が邪魔をしなければ食料不足で遭難死していたはずです。幸運な計算ミスが新大陸発見につながったとも言えます。また彼は生涯「ここはアジアだ」と主張し続け、自分がどこを発見したか正しく認識しないまま死にました。おかげで大陸の名前は彼ではなく後から来たアメリゴ・ヴェスプッチの名にちなんで「アメリカ」とついてしまいました。"
+  },
+  {
+    q:"ポルトガルの探検家で、1519年から世界一周航海を指揮しました。フィリピンで現地人との戦闘に巻き込まれ亡くなりましたが、彼の艦隊はそのまま航海を続け、人類史上初の世界一周を達成しました。",
+    a:"フェルナン・マゼラン",
+    c:["フェルナン・マゼラン","バルトロメウ・ディアス","フランシスコ・ピサロ","エルナン・コルテス"],
+    e:"マゼランは世界一周航海に出発した5隻のうち帰還できたのは1隻だけ、乗員270人のうち生き残ったのは18人という壮絶な旅を主導しました。自分自身も目的地に着く前に死んでしまったので、文字通り「世界一周を達成しなかった世界一周の父」です。太平洋を横断した際、食料が尽きて船員たちはネズミやおがくず・革ベルトまで煮て食べたと記録されています。革ベルトを4日間水に浸して食べるとは……探検家の根性は凡人の理解を超えます。"
+  },
+  {
+    q:"15世紀ポルトガルの探検家で、ヨーロッパからアフリカを回ってインドへ至る航路を初めて開拓しました。1498年にインドのカリカットに到達し、香辛料貿易の独占をポルトガルにもたらしました。アフリカ南端の喜望峰を通過した初の船長としても知られます。",
+    a:"バスコ・ダ・ガマ",
+    c:["バスコ・ダ・ガマ","バルトロメウ・ディアス","ペドロ・アルヴァレス・カブラル","ヴァスコ・ヌーニェス・デ・バルボア"],
+    e:"バスコ・ダ・ガマはインドへの航海中、壊血病で船員の半数以上を失いました。壊血病はビタミンC不足で起こる病気で、歯が抜け・皮膚が腐る悲惨な症状が出ます。現地に着いて柑橘類を食べたら回復するのですが、当時はその理由がわかりませんでした。また彼はインド商人との交渉で「ヨーロッパの布ではなく金を持ってこい」と笑われた際、後の航海では大砲を持って来て港ごと砲撃するという強引な外交手法で臨みました。現代なら完全にアウトです。"
+  },
+  {
+    q:"18世紀イギリスの探検家・航海士で、3度の太平洋探検航海で、オーストラリア東海岸・ニュージーランド・ハワイ諸島などを「発見」しました。精密な海図を作成し、近代的な航海術の発展に大きく貢献しました。",
+    a:"ジェームズ・クック",
+    c:["ジェームズ・クック","フランシス・ドレイク","ウォルター・ローリー","ヘンリー・ハドソン"],
+    e:"クック船長は壊血病対策のためにザワークラウト（発酵キャベツ）を大量に積んで乗員に食べさせました。最初は乗員が嫌がったので「将校が美味しそうに食べている演技」をしてから一般船員に配ったところ人気が出たという心理術の使い手でもありました。その結果、当時は当たり前だった長期航海での壊血病死がほぼゼロになりました。しかし3度目の航海でハワイ原住民との諍いに巻き込まれて殺されてしまいます。長年大海原を生き抜いた男が島で命を落とすとは……。"
+  },
+  {
+    q:"19世紀スコットランド出身のアフリカ探検家・宣教師で、アフリカ内陸部を広く探検し、ヴィクトリア瀑布の発見などで知られます。行方不明になった際、記者スタンレーが「リビングストン博士ですか？」と声をかけた逸話は有名です。",
+    a:"デイヴィッド・リビングストン",
+    c:["デイヴィッド・リビングストン","ハインリッヒ・バルト","ムンゴ・パーク","ジョン・スペーク"],
+    e:"リビングストンが行方不明になったとき、NYヘラルドの記者スタンレーが大陸横断の末発見し「リビングストン博士ですか？」と言った逸話は有名ですが、この状況で「はい、私がリビングストンです」と返したリビングストンも相当クールです。また彼は何度もライオンに腕を噛まれ、左腕が変形するほどの重傷を負いましたが探検を続けました。遺体はアフリカで心臓だけを現地に埋葬し、残りの体はイギリスに送り返されてウェストミンスター寺院に葬られました。"
+  },
+
+  // ── STAGE 5: 政治家・革命家 ──────────────────────────
+  {
+    q:"アメリカ合衆国初代大統領で、独立戦争を勝利に導いた将軍でもあります。大統領職を2期で辞し、終身大統領になることを拒否したことで民主主義の範を示しました。バージニア州マウント・バーノンの農園主でもありました。",
+    a:"ジョージ・ワシントン",
+    c:["ジョージ・ワシントン","トーマス・ジェファーソン","ベンジャミン・フランクリン","ジョン・アダムズ"],
+    e:"ワシントンは義歯（入れ歯）を使用していましたが、当時の義歯は象牙や動物の歯を組み合わせたもので非常に不快だったようです。そのため口をきつく閉じた肖像画が多く、笑顔の絵がほとんどないのはそのせいとも言われています。また彼は植物が大好きで農園経営に情熱を注ぎ、ラバの改良品種を開発してアメリカ農業に貢献しました。「建国の父がラバの品種改良に熱中していた」という事実は初代大統領のイメージとかなり違いますね。"
+  },
+  {
+    q:"アメリカ第16代大統領で、南北戦争を指導し奴隷解放宣言を発布しました。「人民の、人民による、人民のための政治」という民主主義の名言を残したゲティスバーグ演説でも有名です。1865年に劇場で暗殺されました。",
+    a:"エイブラハム・リンカーン",
+    c:["エイブラハム・リンカーン","ユリシーズ・グラント","アンドリュー・ジャクソン","ジェームズ・ポーク"],
+    e:"リンカーンの身長は約193cmと歴代アメリカ大統領最長身で、有名なシルクハットをかぶるとさらに高く見えました。彼はそのハットを「書類入れ」として使っており、中に重要な手紙やメモをしまっていたそうです。また若い頃はレスリングの名手で、300試合近く行い負けたのはたった1回という記録が残っています。政治家になる前に実は強いレスラーだったという事実は、意外すぎて笑えます。"
+  },
+  {
+    q:"インド独立運動の精神的指導者で、非暴力・不服従という方法でイギリスの植民地支配に抵抗しました。「マハトマ（偉大な魂）」という称号で広く知られます。1948年に暗殺されるまでインド独立の象徴的存在でした。",
+    a:"マハトマ・ガンジー",
+    c:["マハトマ・ガンジー","ジャワハルラール・ネルー","スバス・チャンドラ・ボース","ビームラオ・アンベードカル"],
+    e:"ガンジーは若い頃ロンドンで弁護士を目指した際、英国紳士になろうとダンスやバイオリンのレッスンに通い、おしゃれにも気を遣っていたという「意外な過去」があります。後の質素な生活とのギャップが激しすぎます。また彼は毎週月曜日を「沈黙の日」と決めており、その日は一切話さないで手書きのメモだけでコミュニケーションしていたそうです。暗殺された日も最初は月曜だったため「今日は沈黙の日だから」と出席を渋ったという悲しい逸話もあります。"
+  },
+  {
+    q:"キューバ革命を指導した政治家で、1959年にバティスタ独裁政権を打倒しカストロ体制の確立に貢献しました。アルゼンチン出身の医師でもあり、革命後はコンゴやボリビアでも革命運動に携わり1967年に処刑されました。Tシャツのアイコン的デザインでも有名です。",
+    a:"チェ・ゲバラ",
+    c:["チェ・ゲバラ","フィデル・カストロ","ウゴ・チャベス","サンディーノ"],
+    e:"ゲバラはその有名な肖像写真（ベレー帽を被った凛々しい顔）が資本主義社会でTシャツや雑貨に使われまくっているという皮肉な運命を辿っています。革命で資本主義と戦った男のイメージが資本主義的商品に印刷される……本人が知ったら怒り狂うか笑うかどちらでしょう。また彼はひどい喘息持ちで戦闘中もよく発作を起こしており、「喘息の革命家」として知られていました。医師免許も持ちながら自分の病気を治せなかったのも何とも言えません。"
+  },
+  {
+    q:"フランス革命期の政治家で、恐怖政治を推進した革命委員会の指導者です。反革命分子を次々とギロチンで処刑しましたが、最終的にはテルミドールのクーデターで自分もギロチンにかけられるという歴史の皮肉な結末を迎えました。「徳と恐怖」を革命の原理とした人物です。",
+    a:"マクシミリアン・ロベスピエール",
+    c:["マクシミリアン・ロベスピエール","ジョルジュ・ダントン","ジャン＝ポール・マラー","ルイ・サン＝ジュスト"],
+    e:"ロベスピエールは「清廉公正なる人」と呼ばれ、個人的な汚職は一切しないという非常に清廉な人物でした。贈り物を受け取らず、質素な生活を徹底していたそうです。ただしその清廉さが「自分の基準に満たない者を全員処刑する」という方向に向かったのが問題でした。処刑される前夜、顎を撃たれて包帯を巻いた状態でギロチン台に引き立てられ、処刑人が包帯を剥がした際に絶叫したとか。自分が動かしたシステムで殺される瞬間、何を思ったのでしょうか。"
+  },
+
+  // ── STAGE 6: 文学者・詩人 ──────────────────────────
+  {
+    q:"16〜17世紀のイギリスの劇作家・詩人で、『ハムレット』『オセロ』『リア王』などの悲劇、『真夏の夜の夢』『お気に召すまま』などの喜劇を書きました。英語文学の最高峰とされ、現代英語に1700以上の新しい単語を作ったと言われます。",
+    a:"ウィリアム・シェイクスピア",
+    c:["ウィリアム・シェイクスピア","クリストファー・マーロウ","フランシス・ベーコン","ベン・ジョンソン"],
+    e:"シェイクスピアについては「本当にシェイクスピアという人物が存在したのか？」という疑惑が長年あります。記録が少なく、同時代の証言が乏しいため、フランシス・ベーコンや他の貴族が書いたという説まで出ています。また彼の遺言書は現存していますが、妻への遺産として「2番目に良いベッド」を残すと書いてあり、なぜ1番目に良いベッドじゃないのかという謎が400年間研究者を悩ませています。夫婦関係に何かあったのでしょうか……。"
+  },
+  {
+    q:"19世紀ロシアの文豪で、『罪と罰』『カラマーゾフの兄弟』など心理描写の深い大作を書きました。若い頃に死刑判決を受け、処刑直前に恩赦されるという極限体験が作品に大きな影響を与えました。ギャンブル依存症で全財産を失ったこともあります。",
+    a:"フョードル・ドストエフスキー",
+    c:["フョードル・ドストエフスキー","レフ・トルストイ","イワン・ツルゲーネフ","ニコライ・ゴーゴリ"],
+    e:"ドストエフスキーは重度のギャンブル依存症で、ルーレットで全財産を失うたびに妻や友人にお金を借り、また失うという繰り返しを何年も続けました。ある時ドイツの賭博場で全てを失い、妻の結婚指輪まで質に入れたとか。そんな借金地獄の中で締め切りに追われながら『罪と罰』を書き上げたのですから、人間の底力には驚かされます。また彼はてんかんの発作を自ら記録しており、発作直前の「至福の瞬間」が作品の神がかり的な場面に活かされていると研究者は言います。"
+  },
+  {
+    q:"19世紀フランスの小説家で、大長編『失われた時を求めて』を著しました。コルク張りの防音室に引きこもって執筆し続けたことや、極端な夜型生活でも知られます。繊細な感受性と膨大な記憶力で人間の内面を描いた近代文学の金字塔的作家です。",
+    a:"マルセル・プルースト",
+    c:["マルセル・プルースト","ギュスターヴ・フローベール","エミール・ゾラ","ギ・ド・モーパッサン"],
+    e:"プルーストはマドレーヌをお茶に浸したときの香りで幼少の記憶がよみがえる体験をきっかけに、記憶と時間をテーマに書き続けました。彼の部屋はコルクで壁を完全防音し、昼夜逆転で夜中に執筆して昼に寝るという生活でした。原稿は紙に書いたものを切り貼りして延々と修正し、最終稿は全7巻・約3000ページという超大作になりました。ちなみに彼は食事も最低限しかとらず、クロワッサンとカフェオレだけで数日過ごすこともあったとか。胃より文学を優先した人生でした。"
+  },
+  {
+    q:"19世紀デンマークの童話作家で、『人魚姫』『みにくいアヒルの子』『マッチ売りの少女』などを書きました。貧しい靴屋の息子として生まれ、背が高くて不格好な容姿から生涯コンプレックスを持ち続けた繊細な人物でもありました。",
+    a:"ハンス・クリスチャン・アンデルセン",
+    c:["ハンス・クリスチャン・アンデルセン","グリム兄弟","シャルル・ペロー","E・T・A・ホフマン"],
+    e:"アンデルセンは高所恐怖症でホテルに泊まる際は必ず「火事のときのために」ロープを持参していたそうです。また知人の家に遊びに行ったとき長居しすぎて迷惑になる「帰れない客」として悪名高く、「またアンデルセンが来た……」と思われていたとか。彼が書いた人魚姫は有名なディズニー版と違い、王子は別の女性と結婚して人魚姫は泡になって消えるという悲しい結末です。本人の片思いの失恋体験が反映されていると言われています。"
+  },
+  {
+    q:"20世紀コロンビアの小説家で、魔法的リアリズムの代表作『百年の孤独』を著しました。「コロンビアで発表した瞬間から世界の傑作だった」と評されます。1982年にノーベル文学賞を受賞しました。親友たちとの友情と闘争の記録も独特の文学世界を形成しています。",
+    a:"ガブリエル・ガルシア＝マルケス",
+    c:["ガブリエル・ガルシア＝マルケス","マリオ・バルガス＝リョサ","ホルヘ・ルイス・ボルヘス","フリオ・コルタサル"],
+    e:"ガルシア＝マルケスは『百年の孤独』のアイデアが突然浮かんだとき、家族でバカンスに向かう途中の車を急いでUターンさせ、家に戻って18か月間引きこもって書き続けたそうです。その間の家賃・光熱費・食費は全て妻が工面し続けました。完成後に原稿を郵送する費用が足りなかったため、半分ずつに分けて出版社に送ったという財政難のエピソードも有名です。妻は後に「あの本で一番苦労したのは私よ」と語ったとか。文豪の陰には強い妻あり。"
+  },
+
+  // ── STAGE 7: 宗教家・聖人 ──────────────────────────
+  {
+    q:"19世紀アルバニア系カトリック修道女で、インドのカルカッタで最も貧しい人々の看護・救済活動に生涯を捧げました。1979年にノーベル平和賞を受賞し、2016年に聖人に列聖されました。「神の愛の宣教者会」を設立したことでも知られます。",
+    a:"マザー・テレサ",
+    c:["マザー・テレサ","シモーヌ・ヴェイユ","エディット・シュタイン","ドロシー・デイ"],
+    e:"マザー・テレサは死後に公開された個人の手紙に「神の存在を感じられない暗闇の50年間」があったと書かれており、世界を驚かせました。信仰のシンボルとされた人物が内心では深刻な信仰の危機を抱えていたのです。また彼女はノーベル平和賞の授賞式で「授賞式の晩餐会を中止して、その費用を貧しい人々に使ってほしい」と要求しました。7000人分の晩餐費で約7万5000人の貧者が食事できると計算したとか。徹底した信念には頭が下がります。"
+  },
+  {
+    q:"16世紀のカトリック司祭で、贖宥状（免罪符）の販売を批判した「九十五箇条の論題」をドイツ・ヴィッテンベルクの教会に貼り出し、宗教改革の火付け役となりました。聖書をドイツ語に翻訳し、普及させたことも重要な業績です。",
+    a:"マルティン・ルター",
+    c:["マルティン・ルター","カルヴァン","ツヴィングリ","エラスムス"],
+    e:"ルターは非常に直情径行な性格で、論文を教会の扉に釘で打ちつけた（という伝説の）行為が宗教改革の象徴になりました。実際にはただ送付しただけという説もありますが、エピソードとして広まってしまいました。また彼はビールが大好きで、ビールを飲みながら聖書を翻訳したという話があります。妻のカタリナはビールの醸造が得意で、自家醸造したビールをルターに飲ませていたそうです。宗教改革はビールとともにあったのかもしれません。"
+  },
+  {
+    q:"12世紀フランス生まれの貴族の娘で、神の声に従ってフランス軍を率いてオルレアンの包囲を破り、百年戦争の流れを変えた聖女です。その後捕らえられ、異端審問で有罪となり19歳で火刑に処されました。後世に列聖され、フランスの守護聖人となっています。",
+    a:"ジャンヌ・ダルク",
+    c:["ジャンヌ・ダルク","エレオノール・ダキテーヌ","カトリーヌ・ド・メディシス","アンヌ・ド・ブルターニュ"],
+    e:"ジャンヌ・ダルクは読み書きができませんでしたが、「神からの言葉」を驚くほど鮮明に伝えることができ、兵士たちはその確信に満ちた言葉に心を動かされたといいます。また彼女は異端審問の記録が詳細に残っており、審問官が「神はフランス語を話すか？」と意地悪な質問をした際、「神は様々な言語を話される」と冷静に返答したエピソードが知られています。19歳で処刑されながら、現代のフランス人がいまだに「フランスの象徴」として愛するのは稀有なことです。"
+  },
+  {
+    q:"13世紀イタリア・アッシジの裕福な商人の家に生まれ、全ての財産を捨てて清貧の修道生活に入り、フランシスコ会を設立した聖人です。動物や自然を兄弟と呼び、鳥に説教したという逸話でも知られます。カトリックの聖人の中で最も人気があるとされます。",
+    a:"アッシジのフランチェスコ",
+    c:["アッシジのフランチェスコ","ドミニコ","ベルナルドゥス","ペトルス・ダミアーニ"],
+    e:"フランチェスコは若い頃は派手好きの遊び人で、父親が布商人だったのでいつもおしゃれをしていたそうです。戦争に参加しては捕虜になり病気で帰還し、ある日道端で「服を全部脱いで神に捧げよ」という声を聞いて本当に服を全部脱いで父親に返したという衝撃的な回心体験をします。父親は激怒して勘当しましたが、フランチェスコは裸のまま「これからは天の父のみが私の父です」と宣言したとか。振り切り方が清々しすぎる聖人の誕生でした。"
+  },
+  {
+    q:"16世紀スペインの修道女・神秘家で、カルメル会の改革に尽力し「祈りの神学者」と呼ばれます。神との神秘的な合一体験を詳細に記した著作を残し、1970年に女性として初めてカトリック教会博士に認定されました。",
+    a:"アビラのテレジア",
+    c:["アビラのテレジア","十字架のヨハネ","リジューのテレーズ","ヒルデガルト・フォン・ビンゲン"],
+    e:"アビラのテレジアは神との合一体験（エクスタシー）の最中に空中に浮き上がることがあり、それが恥ずかしくて他の修道女に「地面に押さえておいて」と頼んでいたというユニークな逸話が残っています。また彼女は非常にユーモアがあり「主よ、あなたは友人の扱い方が酷い。だから友達が少ないのです」と神に向かって文句を言ったという有名な言葉も残しています。神に向かって友達少ない説を唱えた聖人は後にも先にも彼女だけかもしれません。"
+  },
+
+  // ── STAGE 8: 経済家・社会改革者 ──────────────────────────
+  {
+    q:"18世紀スコットランドの経済学者で、『国富論』を著し「見えざる手」の概念を提唱した近代経済学の父です。自由市場・分業・資本蓄積の理論を構築し、今日の資本主義経済の理論的基礎を作りました。",
+    a:"アダム・スミス",
+    c:["アダム・スミス","デイヴィッド・ヒューム","トーマス・マルサス","デイヴィッド・リカード"],
+    e:"アダム・スミスは非常な「うっかりもの」として知られていました。思索にふけるあまり、庭の散歩中に気づいたらなぜか隣町まで歩いていたことがあったとか。また彼は『国富論』という資本主義のバイブルを書きながら、自分の財産管理は全く苦手で、大半を慈善に使ってしまい晩年はほぼ全財産を失っていたと言われています。「見えざる手」を信じた人物の家計が全く見えていなかったという皮肉な話です。"
+  },
+  {
+    q:"19世紀ドイツの思想家・経済学者で、フリードリヒ・エンゲルスとともに『共産党宣言』や大著『資本論』を著しました。資本主義を分析し、労働者階級の解放を訴えた社会主義・共産主義思想の父です。ロンドンで貧困のうちに亡くなりました。",
+    a:"カール・マルクス",
+    c:["カール・マルクス","フリードリヒ・エンゲルス","ミハイル・バクーニン","ピエール＝ジョゼフ・プルードン"],
+    e:"マルクスは資本主義を批判した人物ですが、エンゲルスという大金持ちの友人の援助で生活していました。エンゲルスは工場主の息子でありながら労働者の側に立つという矛盾を抱えた人物で、二人の友情は「資本家に生かしてもらう反資本主義者」という見事な皮肉を体現していました。またマルクスはひどい吹き出物（おでき）持ちで、『資本論』の多くの箇所でそれに言及しており「このくそったれなおできさえなければ、ブルジョアジーはもっと覚えておけ」と手紙に書いています。"
+  },
+  {
+    q:"20世紀アメリカの公民権運動指導者で「私には夢がある（I Have a Dream）」の演説でよく知られます。バス・ボイコット運動を率い、非暴力的方法で人種差別撤廃を訴えました。1964年にノーベル平和賞を受賞し、1968年に暗殺されました。",
+    a:"マーティン・ルーサー・キング・ジュニア",
+    c:["マーティン・ルーサー・キング・ジュニア","マルコムX","ロザ・パークス","メドガー・エヴァーズ"],
+    e:"キング牧師はボストン大学で博士号を取得した高学歴者でしたが、FBIのフーバー長官に徹底的に監視・盗聴されており、「危険分子」として数千ページにわたる監視記録が作られていました。また彼の有名な「私には夢がある」というフレーズは演説原稿にはなく、会場の盛り上がりに乗って即興で付け加えたものだと言われています。友人の歌手マヘリア・ジャクソンが「夢の話をして！」と叫んだのがきっかけとも。歴史的名演説が即興だったとは。"
+  },
+  {
+    q:"南アフリカで白人による人種隔離政策（アパルトヘイト）に反対し、27年間刑務所に収監された後に釈放され、1994年に南アフリカ初の黒人大統領になった人物です。1993年にノーベル平和賞を受賞しました。",
+    a:"ネルソン・マンデラ",
+    c:["ネルソン・マンデラ","デズモンド・ツツ","オリバー・タンボ","スティーブ・ビコ"],
+    e:"マンデラは27年間の獄中生活の多くをロベン島で過ごしましたが、その間も法律の勉強を続け、受刑者たちに教育を施していました。「ロベン島大学」と呼ばれるほど獄中の学習運動が盛んだったそうです。釈放後は仇敵だった白人大統領デクラークと握手して和解を選んだことで世界を驚かせました。「恨みを持ち続けたら、それは自分の中で飲み続ける毒だ」という彼の言葉は今も広く引用されています。27年の恨みを超えた人間の器の大きさには脱帽です。"
+  },
+  {
+    q:"20世紀イギリスの首相で、第二次世界大戦中にドイツに対する徹底抗戦を指導しました。「私たちは浜辺で戦う」などの名演説で国民の士気を鼓舞しました。優れた著述家でもありノーベル文学賞を受賞しています。",
+    a:"ウィンストン・チャーチル",
+    c:["ウィンストン・チャーチル","クレメント・アトリー","ネヴィル・チェンバレン","アンソニー・イーデン"],
+    e:"チャーチルは毎朝ベッドの中で書類を読みウイスキーを飲み、午後まで起きないという驚きの首相生活を送っていました。「私はシャンパンなしでは生きられないし、ウイスキーなしでは政治ができない」と豪語していたほどの飲んべえです。また彼は画家としても非常に才能があり、生涯500点以上の油絵を描きました。ノーベル文学賞を受賞した首相が絵を描きながらウイスキーを飲みつつ午後まで寝ているとは、なかなかワイルドな偉人ぶりです。"
+  },
+
+  // ── STAGE 9: スポーツ・芸能・発明家 ──────────────────────────
+  {
+    q:"15世紀フィレンツェで生まれ、メディチ家の保護のもとで活躍したルネサンス期の彫刻家・金細工師で、自伝を残したことでも有名です。有名な彫刻作品『ペルセウス』がフィレンツェのロッジア・デイ・ランツィに展示されています。",
+    a:"ベンヴェヌート・チェッリーニ",
+    c:["ベンヴェヌート・チェッリーニ","ドナテッロ","ヴェロッキオ","ギベルティ"],
+    e:"チェッリーニの自伝は「芸術家の自伝」というより「武勇伝・武闘伝」の趣で、人を殺した話・牢屋を脱走した話・悪魔を召喚しようとした話などが生き生きと描かれています。彼は実際に殺人を犯していますが、教皇から恩赦をもらって事なきを得ました。また『ペルセウス』像を鋳造する際、金属が足りなくなって自宅の食器を全部溶かして使ったという豪快なエピソードも残っています。芸術のためなら食器も惜しくない、というのは職人の鑑ですね。"
+  },
+  {
+    q:"18〜19世紀ウィーンで活躍したオーストリアの作曲家で、交響曲・弦楽四重奏・ピアノ曲など多くの形式を確立しました。「交響曲の父」「弦楽四重奏の父」とも呼ばれます。ハイドンとモーツァルト・ベートーヴェンをつなぐ古典派の巨匠です。",
+    a:"フランツ・ヨーゼフ・ハイドン",
+    c:["フランツ・ヨーゼフ・ハイドン","ヴォルフガング・アマデウス・モーツァルト","ルートヴィヒ・ヴァン・ベートーヴェン","フランツ・シューベルト"],
+    e:"ハイドンは長年エステルハージー侯爵家に仕えたため、今でいう「宮廷専属のお抱え作曲家」でした。使用人として候爵の命令で曲を作り、専用の制服を着て食堂で食事する立場でしたが、本人はこの環境を「自由に実験できる」とポジティブに捉えていたそうです。交響曲第45番「告別」は、候爵が夏の別荘に滞在を延ばしたため帰れない楽団員が「早く帰りたい」という気持ちを曲に込め、演奏中に次々と楽団員が蝋燭を消して退場していく、という音楽で帰宅願望を表現した傑作です。"
+  },
+  {
+    q:"17世紀フランスの劇作家で、『タルチュフ』『人間嫌い』など宮廷の偽善を風刺した喜劇で知られます。ルイ14世の御用劇作家として活躍し、舞台の上で演技中に倒れ、その日のうちに亡くなりました。フランス語でフランス国立劇場は「モリエールの家」と呼ばれます。",
+    a:"モリエール",
+    c:["モリエール","ラシーヌ","コルネイユ","ラ・フォンテーヌ"],
+    e:"モリエールは死に際のエピソードが劇的すぎます。病気を押して『病は気から』（タイトルが皮肉すぎる）という舞台の主演をこなし、演技中に血を吐いて倒れ、帰宅後に亡くなりました。最期まで舞台に立ち続けた人生を地でいった人物です。また彼は財産管理が苦手で、一座の経営が常に火の車でした。ルイ14世のお気に入りでありながらいつも借金まみれで、舞台の成功→収入→借金返済→また借金、というサイクルを繰り返していたそうです。"
+  },
+  {
+    q:"19世紀アメリカの詩人・随筆家で、マサチューセッツ州ウォールデン湖畔に小屋を建てて自給自足の生活を2年間送り、その記録を『ウォールデン 森の生活』として著しました。「市民的不服従」の概念でガンジーやキング牧師にも影響を与えました。",
+    a:"ヘンリー・デイヴィッド・ソロー",
+    c:["ヘンリー・デイヴィッド・ソロー","ラルフ・ウォルドー・エマーソン","ホーソーン","メルヴィル"],
+    e:"ソローは「文明を捨てて自給自足の生活を実践した」と言われますが、実際にはウォールデン湖の小屋から友人の家まで歩いてご飯を食べに行ったり、母親が洗濯物を持ち帰ってくれたりと、かなり恵まれた「自給自足」でした。また彼の市民的不服従の実践として人頭税を払うことを拒否して牢屋に入りましたが、叔母が勝手に払ってしまい翌朝釈放されたという拍子抜けのエピソードがあります。たった一晩の投獄体験から世界を変える思想が生まれたのは確かですが。"
+  },
+  {
+    q:"20世紀アメリカ生まれのイギリス喜劇俳優で、サイレント映画時代に浮浪者チャーリーのキャラクターで世界的な人気を博しました。映画制作・脚本・音楽までこなすマルチな才能を持ち、映画史上最も影響力のある人物の一人とされます。",
+    a:"チャーリー・チャップリン",
+    c:["チャーリー・チャップリン","バスター・キートン","ハロルド・ロイド","ハリー・ラングドン"],
+    e:"チャップリンが演じた「浮浪者チャーリー」のイメージとは正反対に、本人は非常な完璧主義の暴君的監督でした。一つのシーンを100回以上撮り直しさせることもあり、共演者からは恐れられていたそうです。また彼はアメリカで反共主義の嫌疑をかけられ、イギリス旅行中にアメリカ再入国を拒否されました。そのためスイスに移住し、死後もスイスに埋葬されましたが、遺体が墓から盗まれ身代金を要求されるという死後まで続く波乱万丈のエピソードが待っていました。"
+  },
+
+  // ── STAGE 10: 近現代の指導者・革命家 ──────────────────────────
+  {
+    q:"イギリスのヴィクトリア朝時代に史上最長の63年間在位した女王です。その治世にイギリスは産業革命が進み大英帝国は最盛期を迎えました。「インド皇帝」の称号も持ち、ヨーロッパ各国王室との縁戚関係から「ヨーロッパの祖母」とも呼ばれました。",
+    a:"ヴィクトリア女王",
+    c:["ヴィクトリア女王","エリザベス1世","メアリー1世","アン女王"],
+    e:"ヴィクトリア女王は夫アルバート公を非常に深く愛しており、彼が42歳で死去した後40年以上喪服を着続け、毎晩アルバートの衣服を枕の横に置いて眠り、毎朝死後もアルバートの分の洗顔水を用意させるよう命じていたそうです。深い愛情と言えばそうですが、40年間喪服というのはかなりの執念です。また彼女は麻酔なしの手術を受けた際に「ウィーウィー言うなんて女王にあるまじき」と全く泣き声を出さなかったというエピソードも残っています。"
+  },
+  {
+    q:"20世紀ソ連の指導者で、スターリンの後継者として1953年から実権を握り、スターリン批判と「雪解け」政策で知られます。キューバ危機でケネディと対峙しましたが、核戦争一歩手前の状況で妥協し最悪の事態を回避しました。",
+    a:"ニキータ・フルシチョフ",
+    c:["ニキータ・フルシチョフ","ヨシフ・スターリン","レオニード・ブレジネフ","ゲオルギー・マレンコフ"],
+    e:"フルシチョフは1960年の国連総会で演説中に激怒し、靴を脱いで机を叩き始めたという伝説的な出来事があります。ただし実際にそれが起きたかどうかは諸説あり、目撃証言はあるものの写真が存在しないため確証がありません。また彼は農業政策に異常に情熱を持ち、どこへ行ってもトウモロコシを植えることを勧め「トウモロコシ狂」と呼ばれていました。ソ連中にトウモロコシを広めようとしたが気候に合わず大失敗し、それが失脚の一因となりました。"
+  },
+  {
+    q:"20世紀中国の政治家で、中国共産党を率いて国共内戦に勝利し、1949年に中華人民共和国を建国した初代国家主席です。「大躍進」政策や文化大革命などの政策で数千万人が死亡したとも言われます。その功過は今も中国内外で議論されています。",
+    a:"毛沢東",
+    c:["毛沢東","周恩来","鄧小平","朱徳"],
+    e:"毛沢東は水泳が大好きで、73歳のときに揚子江を泳いで渡り「健在ぶりを示した」という政治的パフォーマンスを行いました。「老人でもこれだけ泳げる」というメッセージだったようですが、警護のボートが周囲を囲んでいたとも言われています。また彼は歯磨きをほとんどしないことで有名で、「虎は歯を磨かない」と言い張っていたそうです。中国を動かした指導者の口腔衛生のこだわりのなさには、何とも複雑な気持ちになります。"
+  },
+  {
+    q:"20世紀のアメリカ第35代大統領で、冷戦期にキューバ危機を乗り越えた指導者です。「アポロ計画」でアメリカの月面着陸を宣言しました。1963年にダラスで暗殺され、犯人や黒幕については今も様々な陰謀説が語り継がれています。",
+    a:"ジョン・F・ケネディ",
+    c:["ジョン・F・ケネディ","ドワイト・アイゼンハワー","リンドン・ジョンソン","リチャード・ニクソン"],
+    e:"JFKはアメリカ大統領の中で唯一のカトリック教徒で、当時はカトリックへの偏見が根強くこれだけで大きな政治的障壁でした。また彼はひどい腰痛持ちで、毎日強い鎮痛剤を服用しており、就任式の礼帽をかぶる際も痛みをこらえながら笑顔を保っていたとか。「若くて健康的な大統領」のイメージとは裏腹に相当な持病を抱えていたのです。また彼の有名な就任演説「国があなたのために何をしてくれるかではなく……」のフレーズは演説直前まで書き直し続けていたと秘書が証言しています。"
+  },
+  {
+    q:"20世紀の日本で明治維新を主導した長州藩出身の政治家で、初代内閣総理大臣を務めました。大日本帝国憲法の制定や議会制度の整備に携わり「日本近代国家の父」とも呼ばれます。1909年にハルビンで朝鮮人活動家に暗殺されました。",
+    a:"伊藤博文",
+    c:["伊藤博文","大久保利通","木戸孝允","山縣有朋"],
+    e:"伊藤博文は非常な女好きとして有名で、新橋や横浜の芸者遊びに精を出し、妻にたびたび怒られていたことが手紙から分かっています。明治天皇に「女遊びを慎め」と諭されたという記録まで残っています。また彼は庶民出身で、若い頃に「密航」で英国留学するなど型破りな経歴の持ち主でした。子供の頃は貧しく、志士たちに混じって活動するため刀の代わりに木の棒を持っていたというエピソードも残っています。そんな人物が初代総理大臣になるのですから、明治時代は本当にダイナミックな時代でした。"
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════════════
+let stage = 0, qIdx = 0, stageScore = 0, totalScore = 0;
+let stageScores = [], answered = false;
+
+const stageRomanNums = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startGame() {
+  stage = 0; qIdx = 0; stageScore = 0; totalScore = 0; stageScores = []; answered = false;
+  loadQ();
+  showScreen('quiz-screen');
+}
+
+function getQ() { return Q[stage * 5 + qIdx]; }
+
+function loadQ() {
+  answered = false;
+  const q = getQ();
+  document.getElementById('stage-label').textContent = `STAGE ${stageRomanNums[stage]}`;
+  document.getElementById('q-eyebrow').textContent = `QUESTION ${qIdx + 1} / 5`;
+  document.getElementById('cur-score').textContent = stageScore;
+  document.getElementById('cur-max').textContent = qIdx;
+  document.getElementById('progress-fill').style.width = `${qIdx / 5 * 100}%`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  const nums = ['I','II','III','IV'];
+  q.c.forEach((ch, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-num">${nums[i]}</span>${ch}`;
+    btn.onclick = () => selectAnswer(ch, btn);
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById('result-scroll').classList.remove('active');
+  document.getElementById('btn-next').classList.remove('active');
+}
+
+function selectAnswer(choice, btn) {
+  if (answered) return;
+  answered = true;
+  const q = getQ();
+  const ok = choice === q.a;
+
+  document.querySelectorAll('.choice-btn').forEach(b => {
+    b.onclick = null;
+    const txt = b.textContent.replace(/^[IVX]+/, '').trim();
+    if (txt === q.a) b.classList.add('correct');
+  });
+  if (!ok) btn.classList.add('wrong');
+  else { stageScore++; totalScore++; }
+
+  document.getElementById('cur-score').textContent = stageScore;
+  document.getElementById('cur-max').textContent = qIdx + 1;
+
+  const sb = document.getElementById('scroll-body');
+  sb.className = 'scroll-body ' + (ok ? 'correct-body' : 'wrong-body');
+  document.getElementById('verdict').className = 'verdict ' + (ok ? 'correct-v' : 'wrong-v');
+  document.getElementById('verdict').innerHTML = ok ? '✦ 正解！' : '✗ 不正解';
+  document.getElementById('correct-name').innerHTML = `正解：<strong>${q.a}</strong>`;
+  document.getElementById('explanation').textContent = q.e;
+
+  document.getElementById('result-scroll').classList.add('active');
+  const isLast = qIdx === 4;
+  const btn2 = document.getElementById('btn-next');
+  btn2.textContent = isLast ? 'ステージ結果を見る' : '次の問いへ ›';
+  btn2.classList.add('active');
+
+  setTimeout(() => {
+    document.getElementById('result-scroll').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }, 200);
+}
+
+function nextQuestion() {
+  qIdx++;
+  if (qIdx >= 5) showStageResult();
+  else loadQ();
+}
+
+function showStageResult() {
+  stageScores.push(stageScore);
+  const avg = stageScores.reduce((a,b) => a+b, 0) / stageScores.length;
+  const perfects = stageScores.filter(s => s === 5).length;
+  const isLast = stage === 9;
+
+  document.getElementById('result-stage-title').textContent = `第${['一','二','三','四','五','六','七','八','九','十'][stage]}章 完了！`;
+  document.getElementById('stage-score-val').textContent = stageScore;
+  document.getElementById('perfect-stages').textContent = perfects;
+  document.getElementById('avg-val').textContent = avg.toFixed(1);
+
+  let trophy = '🥉', praise = '';
+  if (stageScore === 5) {
+    trophy = '🏆';
+    praise = `完璧です！全問正解とは歴史の強者ですね。あなたの知識は本物です。偉人たちも天国で拍手していることでしょう！`;
+  } else if (stageScore >= 4) {
+    trophy = '🥇';
+    praise = `4問正解！素晴らしい歴史知識をお持ちです。惜しくもあと一問でしたが、この調子で次のステージも挑んでください！`;
+  } else if (stageScore >= 3) {
+    trophy = '🥈';
+    praise = `3問正解！合格ラインをクリアしました。歴史の偉人たちは個性的すぎて問題も難しいですが、よく健闘しました！`;
+  } else if (stageScore >= 2) {
+    trophy = '🥉';
+    praise = `2問正解。難しかったでしょう？解説を読むと偉人たちが少し身近に感じられるはずです。次は必ず挽回できます！`;
+  } else {
+    trophy = '📖';
+    praise = `今回は難しかったですね。でも解説を読んだあなたは今、少しだけ歴史に詳しくなりました。次のステージで一気にリベンジを！`;
+  }
+
+  document.getElementById('result-trophy').textContent = trophy;
+  document.getElementById('praise-banner').textContent = praise;
+
+  const btn = document.getElementById('btn-stage-next');
+  btn.textContent = isLast ? '最終結果を見る 👑' : `第${['二','三','四','五','六','七','八','九','十'][stage]}章へ進む ›`;
+  btn.onclick = isLast ? showFinalResult : proceedNext;
+
+  launchConfetti('confetti-layer');
+  showScreen('stage-result-screen');
+}
+
+function proceedNext() {
+  stage++; qIdx = 0; stageScore = 0; answered = false;
+  loadQ();
+  showScreen('quiz-screen');
+}
+
+function showFinalResult() {
+  const avg = stageScores.reduce((a,b) => a+b, 0) / stageScores.length;
+  document.getElementById('final-score-num').textContent = totalScore;
+  document.getElementById('final-avg').textContent = avg.toFixed(1);
+
+  const pct = totalScore / 50;
+  document.getElementById('final-ring').style.strokeDashoffset = 389.6 * (1 - pct);
+
+  let rank, praise;
+  if (totalScore >= 48) {
+    rank = '👑 歴史の覇者'; praise = '50問中' + totalScore + '問正解という驚異的なスコアです！あなたは正真正銘の歴史通。偉人たちが直接あなたのために問題を作ったとしても合格できるでしょう。';
+  } else if (totalScore >= 40) {
+    rank = '🏆 歴史の賢者'; praise = totalScore + '問正解！大変立派な成績です。幅広い時代と分野の偉人を知るあなたの教養は本物です。';
+  } else if (totalScore >= 30) {
+    rank = '🎓 歴史の探究者'; praise = totalScore + '問正解！半分以上の偉人を正解できたのは相当な知識の持ち主です。さらに挑戦してみてください。';
+  } else if (totalScore >= 20) {
+    rank = '📚 歴史の学徒'; praise = totalScore + '問正解。歴史への関心が感じられます。解説で新しいエピソードを知ったら、ぜひもう一度挑戦を！';
+  } else {
+    rank = '🌱 歴史の入門者'; praise = 'まずは第一歩！各問の面白いエピソードは読んでいただけましたか？知れば知るほど歴史は楽しくなります！';
+  }
+
+  document.getElementById('rank-seal').textContent = rank;
+  document.getElementById('final-praise').textContent = praise;
+
+  launchConfetti('confetti-final');
+  showScreen('final-screen');
+}
+
+function launchConfetti(id) {
+  const container = document.getElementById(id);
+  container.innerHTML = '';
+  const colors = ['#d4a017','#8b1a1a','#f0c040','#c0392b','#f5ead6','#3a7a50','#a0522d'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      const size = 4 + Math.random() * 8;
+      const isRect = Math.random() > 0.5;
+      p.style.cssText = `
+        left: ${Math.random() * 100}%;
+        width: ${size}px;
+        height: ${isRect ? size * 2 : size}px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        border-radius: ${isRect ? '2px' : '50%'};
+        animation-duration: ${1.5 + Math.random() * 2}s;
+        animation-delay: ${Math.random() * 0.8}s;
+        transform: rotate(${Math.random() * 360}deg);
+        opacity: ${0.7 + Math.random() * 0.3};
+      `;
+      container.appendChild(p);
+    }, i * 25);
+  }
+}
+</script>
+</body>
+</html>
